@@ -501,7 +501,9 @@ deployment-specific files committed to the repository.
 - Dark body/main use the base background without linear gradients or lateral
   radial light effects. Preserve the deployment branding cascade.
 
-- Sidebar icons use a fixed 1.5rem box with a 1rem glyph. Keep the light
+- Sidebar icons use a fixed 1.5rem box with a .95rem glyph, defined only in
+  nav .action i, including the user icon. Do not set font-size in the generic
+  dark action-icon rule. Keep the light
   color #cecece and dark color #878787b0; preserve the logout color override.
 - Sidebar padding is .33rem 0 0, including the open mobile state. Preserve
   full-width actions and the synchronized desktop sidebar/content widths.
