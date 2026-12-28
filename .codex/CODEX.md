@@ -252,162 +252,89 @@ UnyCloud is a maintained, security-focused fork of File Browser.
 
 ### Username Autofill — Current Contract And Evidence
 
-- Keep id=username, name=unycloud_signin_username, type=text,
-  autocomplete=username and the label bound to id=username. The form has
-  no id/name, uses POST /api/login and keeps autocomplete=on. The sign-in
-  password keeps autocomplete=current-password. Keep these values stable.
-- On 2026-12-28 the user reported missing Username suggestions on desktop
-  and Android. Choosing a saved account from Password filled both fields.
-- Chrome for Testing 161.0.8219.4 on Linux reproduced this on v0.46.1 with
-  two synthetic accounts. The server prediction for unycloud_login_identifier
-  was CREDIT_CARD_NAME_FIRST. The password manager found both accounts but
-  gave Username renderer id 0. Password retained its field id.
-- Changing just the username input name in the browser gave NO_SERVER_DATA
-  for that field. The password manager matched the visible Username element.
-  Clicking it first opened both saved choices and selecting one filled both
-  fields. The HTML_TYPE_EMAIL log entry appeared in both cases.
-- On an isolated instance, switching saved accounts from Username filled
-  both fields and sign-in succeeded on initial load, after logout and after
-  reload. No real account was used.
-- Status: awaiting confirmation on the reporting devices. Predictions can
-  change again. If this recurs, compare fresh Autofill and Password Manager
-  diagnostics before any further trial. Never rotate names on releases.
-- Run scripts/login-form.browser-test.cjs with a login URL for hit testing,
-  focus and typing. Verify the native menu, selection, sign-in, reload and
-  logout separately with a test profile. The older trials below are history.
+See the [regression history and reproduction steps](../docs/troubleshooting.md#chrome-offers-saved-accounts-only-in-password).
+The mitigation shipped in v0.46.2 (`02e70559`). The native menu and selection
+were verified on the deployed desktop page with two synthetic accounts.
+Sign-in was verified locally. Confirmation on the reporting desktop and
+Android devices remains open. Record each device result separately.
 
-#### Server Prediction Recurrence (2026-11-18)
+#### Current sign-in form
 
-- User logs now report CREDIT_CARD_NAME_FIRST for unycloud_username too.
-  The user's live DOM confirms type=text, autocomplete=username and
-  action=/api/login. The log's HTML_TYPE_EMAIL does not match those live
-  attributes; its cause is not established.
-- Evidence supplied by the user: Chrome 157.0.8103.79, Windows 10, French
-  locale; form signature 5334574593755305429, username field signature
-  667748715, password field signature 2051817934. The log says Retrieved
-  Cached Autofill Query Request and reports server=[CREDIT_CARD_NAME_FIRST]
-  for unycloud_username. Its overall field type is EMAIL_ADDRESS, with
-  html=HTML_TYPE_EMAIL; do not conflate the overall type with server prediction.
-  Password reports server=[NO_SERVER_DATA] and HTML_TYPE_UNRECOGNIZED.
-  These Autofill logs alone do not establish password-manager parsing failure.
-- A separate live DOM check supplied by the user confirms type=text,
-  name=unycloud_username, autocomplete=username, action=/api/login.
-  The deployed DOM matched in Codex checks. No evidence establishes that the
-  PDF change reverted login attributes, that an extension altered them, or
-  that clearing browser caches would repair the server classification.
-- Controlled trial: change only name to unycloud_login_identifier. Preserve
-  id=username, label, autocomplete, password, form and authentication payload.
-  This supersedes the earlier name requirement below. Keep this name stable;
-  do not rotate it on releases. The login guard checks the new name.
-- This is a mitigation trial, not a confirmed native-autofill fix. Browser DOM,
-  focus and typing checks cannot prove saved-account suggestions. User Chrome
-  validation remains required before marking this recurrence resolved.
-- Delivered in v0.44.2, commit df73ef5488f6c11584139117dc9b1cb148f96676.
-  Verified remote master, deployed executable version, health=OK and the new
-  name in the public page's DOM. Chromium checks at 390px and 1280px verified
-  focus, typing, type=text, autocomplete=username and current-password.
-  These were automated viewport checks, not the user's Windows profile or a
-  physical phone, and did not test saved credentials or submit a login.
-- Validation: 2 login structure tests, 61 frontend tests, CSP audit, build,
-  Go tests, go vet and targeted Go race tests passed. Lint had no errors and
-  six existing formatting warnings outside Login.vue. Production pnpm audit
-  reported no known vulnerabilities. govulncheck was unavailable in the
-  watcher environment; do not claim a successful Go vulnerability scan.
-- Next acceptance check: reload the deployed page, click Username BEFORE
-  Password, confirm saved-account suggestions, selection filling both fields
-  and successful login. Record browser/device/version and explicit user result;
-  test reload/logout and installed PWA separately where applicable. If still
-  failing, capture fresh field/form signatures and predictions for the new
-  name plus password-manager parsing evidence before another mitigation.
+- Keep one native editable input with `id="username"`,
+  `name="unycloud_signin_username"`, `type="text"`, `autocomplete="username"`
+  and a label bound to `username`. Keep Password in the same form with
+  `autocomplete="current-password"`. The form has no id or name and uses
+  `POST /api/login` with `autocomplete="on"`.
+- Keep the inputs stable through layout, branding, theme, PDF and dependency
+  changes. Do not rotate names per release, restore an earlier name, switch
+  to email, force focus, use temporary readonly states or add duplicate
+  fields or injected autofill scripts. Keep the existing API payload.
 
-#### Server Prediction Follow-up (2026-11-14)
+#### Evidence by date
 
-- User-provided Chromium diagnostics identify the visible text field with
-  autocomplete=username as CREDIT_CARD_NAME_FIRST. Parsing then reports no
-  username element (renderer id 0), although saved credentials are found.
-- Chromium excludes server-predicted non-credential fields even from parsing
-  based on autocomplete. This is distinct from a focus or CSS failure.
-- Controlled mitigation: change only the input name to unycloud_username to
-  change its signature; keep id=username, the associated label, type=text,
-  autocomplete=username, Vue binding and API payload unchanged. Do not rotate
-  this name on each deployment. Keep the form without id/name.
-- User confirmed the fix after deployment of v0.30.1 (f7b342a8) on
-  2026-11-14. Separate desktop/mobile results and a post-fix diagnostic were
-  not supplied. This historical name was superseded by the 2026-11-18 trial.
-- This supersedes the input-name requirement below, not the confirmed removal
-  of the form identity. Do not restore name=username: the recorded server
-  prediction associated that signature with a credit-card field.
+- 2026-11-06 to 11-07. The input accepted typing after simplification and
+  removal of forced focus. At `2e15121f` the saved-account menu still failed
+  on Username. Removing the form id and name added in `11a3c4ae` restored it
+  in `9adacea7` according to the reporter. This did not isolate which
+  attribute mattered. The result did not persist.
+- 2026-11-14. Chrome excluded the original input name `username` with
+  `CREDIT_CARD_NAME_FIRST` and Username renderer ID 0 despite finding saved
+  credentials. The reporter confirmed that v0.30.1 (`f7b342a8`) restored
+  suggestions using `unycloud_username`. The two November confirmations
+  did not include separate results per device.
+- 2026-11-18. Chrome 157.0.8103.79 on Windows 10, French locale, reported
+  the same prediction for `unycloud_username` (form `5334574593755305429`,
+  field `667748715`, Password `2051817934`). That trace alone did not
+  establish how the password manager parsed the form. v0.44.2 (`df73ef54`)
+  tried `unycloud_login_identifier`. Deployment, markup, focus and typing
+  passed, but native saved-account selection was unverified.
+- 2026-12-17. The reporter still had no Username menu. The screenshot showed
+  the current attributes. Earlier predictions belonged to a different
+  name. Comparing `f7b342a8` with `b3fd0a5c` showed only the logo move
+  (`ddbbddd9`) and name change in Login.vue. Both Login.vue and the
+  structure test matched `df73ef54`. No evidence linked the regression to
+  the logo, PDF, cache or an extension.
+- 2026-12-28. The reporter reproduced the symptom on desktop and Android.
+  Choosing an account from Password filled both fields. Chrome for Testing
+  161.0.8219.4 on Linux reproduced the failure on v0.46.1 and the recovery
+  on v0.46.2. These identifiers belong to the observed site and sessions.
 
-#### Controlled Browser Trials
+| Measurement | v0.46.1 (`b3fd0a5c`) | v0.46.2 (`02e70559`) |
+| --- | --- | --- |
+| Form signature | `17925136853010075929` | `112823818727094443` |
+| Username field signature | `2226513959` | `3521473757` |
+| Username server prediction | `CREDIT_CARD_NAME_FIRST` | `NO_SERVER_DATA` |
+| Matched credentials | 2 | 2 |
+| Parsed Username renderer ID | 0 (missing) | 4 (visible field) |
+| Parsed Password renderer ID | 2 | 2 |
+| Username first | Focus only | Menu and successful two-field selection |
 
-- Change one factor per trial; preserve Password and authentication behavior.
-  Do not stack another trial before the user reports the preceding result.
-- Baseline `2e15121f`: user reports no saved-account suggestions on Username
-  on desktop or mobile; Password suggestions and sign-in work.
-- Trial A: remove only the form's `id="login-form"` and `name="login"`,
-  introduced in `11a3c4ae`. Keep input identities, autocomplete, POST method,
-  action and submit handler unchanged. Deployed commit: `9adacea7`.
-  Native-browser result: SUCCESS, confirmed by the user on 2026-11-07 after
-  testing Username first. The confirmation did not specify device/browser
-  versions or separate desktop/mobile results; do not claim both were tested.
-- Preserve the confirmed form without `id` or `name`; the INPUT used
-  `id="username"`, `name="username"` and `autocomplete="username"` at that time.
-  Use the current contract above for its name today.
-  `scripts/login-form.test.mjs` guards this distinction during every build.
-  Removing the pair was successful; this does not isolate which attribute or
-  browser heuristic was responsible. Do not revert to text/email experiments.
-- For each trial, record the deployed commit, browser/device, whether Username
-  suggestions appear before touching Password, whether selecting an account
-  fills both fields, and whether sign-in succeeds. Never record credentials.
-- Once a successful variant is confirmed, explicitly record it here with the
-  failing baseline, exact change, user-confirmed results and regression checks.
-  A build or markup test alone is not a successful native-autofill result.
+The browser-only comparison varied the input name alone. On the deployed
+page, selection worked from either field without submitting a login. On the
+isolated final build, switching accounts from Username, signing in (HTTP 200)
+and signing out (HTTP 204) worked on first load, after logout and after reload.
+The live input remained text in both versions. Autofill logged overall type
+`EMAIL_ADDRESS` and `HTML_TYPE_EMAIL` in both runs. Their origin remains
+unexplained. Distinguish those values from the server prediction above.
 
-- Follow-up on 2026-11-07: the user confirms typing and sign-in work, but native
-  suggestions still appear only on Password on desktop and mobile. The earlier
-  text-type/focus change did not resolve the reported issue.
-- At the user's request, Username is reduced to a native text input with stable
-  id/name, username autocomplete, its associated label, styling and Vue value/
-  placeholder bindings. Extra keyboard, correction and redundant ARIA attributes
-  are removed. Password is unchanged. Keep this field minimal; do not claim
-  native autofill is fixed until verified with saved credentials.
-- Recurring user report: clicking the username field does not offer saved
-  credentials, whereas clicking the password field does. The username field is
-  also reported as not clickable. Distinguish failure to receive focus from
-  failure to open the browser's password-manager suggestions during diagnosis.
-- Historical status before Trial A: candidate fix, not browser-validated.
-  The username field incorrectly used `type="email"` for arbitrary usernames;
-  it now uses `type="text"` and no longer takes focus automatically on load.
-  This is not proof of the cause of a pointer/focus failure. The screenshot demonstrates suggestions on the password
-  field, not successful username interaction. Do not mark this fixed based on
-  autocomplete attributes, a successful build or password-field autofill alone.
-- Historically `frontend/src/views/Login.vue` declared `id="username"`,
-  `name="username"` and `autocomplete="username"`. Check the deployed DOM and
-  assets, overlays, pointer events, focus handlers and field replacement before
-  attributing the regression to missing attributes or browser caching.
-- Preserve native form semantics: stable username/password fields in the same
-  form, username autocomplete and current-password autocomplete for sign-in.
-  Do not introduce readonly-on-load tricks, hidden duplicate login fields,
-  focus redirection to the password field or proxy-injected autofill scripts.
-- Required regression check after login markup, CSS, theme or dependency changes:
-  with credentials saved for the test origin in Chrome, click/tap Username first
-  without touching Password. Verify focus, typing, saved-account suggestions,
-  selection filling both fields and successful submission. Repeat after reload
-  and logout, in light/dark themes, desktop/mobile and installed PWA where used.
-- Add automated coverage for username hit testing, focus, editability and form
-  attributes when fixing this issue. Native password-manager suggestions also
-  require a real browser profile with saved credentials; record that manual
-  result separately and explicitly report when it has not been tested.
-- Before closing the regression, verify that the deployed binary serves the
-  tested frontend. Keep test credentials and private deployment details out of
-  this public document.
-- `scripts/login-form.test.mjs` checks the parsed Vue template for the native
-  editable username field and shared form. The build runs this guard after
-  dependency installation. It does not test hit testing or native suggestions.
-- Candidate deployed on 2026-11-06 after a successful full build, lint, 31
-  frontend tests, 2 login structure tests, Go tests and security scans (no called
-  vulnerabilities). The restarted process matches the built binary; login
-  responds with HTTP 200. Real-profile Chrome suggestion validation remains open.
+#### Regression checks
+
+1. Confirm the deployed build and served assets. Run
+   `node --test scripts/login-form.test.mjs` to check the Vue template.
+   With playwright-core and Chromium available, run
+   `node scripts/login-form.browser-test.cjs <login-url>` to check the
+   rendered page. It waits for the loading screen to disappear before
+   checking hit targets, focus and typing at 390 and 1280 pixels in both
+   themes. Neither check exercises the saved-account menu.
+2. Follow the saved-account procedure in the guide after changes affecting
+   login. Repeat in light and dark themes, on desktop, on a physical phone
+   and in the installed app where used. Record release, device, browser,
+   Username-first menu, selection, sign-in, reload and logout separately.
+3. On recurrence, correlate fresh redacted Autofill predictions and password
+   manager parsing from the same load. Check overlays and field replacement
+   if focus fails. Change one factor per trial and wait for the reporter's
+   result before another mitigation. Never commit credentials, private
+   deployment details or raw browser logs.
 
 ### Maintenance Publication (2026-10-30)
 
