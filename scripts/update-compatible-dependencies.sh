@@ -34,7 +34,7 @@ git -C "$ROOT_DIR" worktree add --quiet --detach "$worktree" "$base"
 
 (
 	cd "$worktree"
-	export GOTOOLCHAIN="${GOTOOLCHAIN:-go1.27.4}"
+	export GOTOOLCHAIN="${GOTOOLCHAIN:-go1.27.5}"
 	go get -u=patch ./...
 	go mod tidy
 	cd frontend
