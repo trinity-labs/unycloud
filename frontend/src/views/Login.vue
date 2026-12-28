@@ -20,7 +20,7 @@
       <label class="sr-only" for="username">{{ t("login.username") }}</label>
       <input
         id="username"
-        name="unycloud_login_identifier"
+        name="unycloud_signin_username"
         class="input input--block"
         type="text"
         autocomplete="username"

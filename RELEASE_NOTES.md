@@ -1,6 +1,16 @@
-# UnyCloud v0.46.1
+# UnyCloud v0.46.2
 
 UnyCloud is a maintained File Browser fork focused on security, speed, and full legacy compatibility.
+
+## Sign-in and security
+
+Chrome misclassified the username field on some sign-in forms. The new
+field name restored the account menu in desktop Chrome testing. Select a
+saved account from Username to fill both fields. No password reset is needed.
+
+This release uses Go 1.27.5, x/net 0.64.0, x/crypto 0.60.0 and DOMPurify 3.5.2.
+
+## Earlier changes
 
 ✅Moved the project toolchain to Go 1.27.0.
 ✅Updated sensitive Go modules, including `x/crypto`, `x/net`, `x/text`, and `x/image`.

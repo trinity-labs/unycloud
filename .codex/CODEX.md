@@ -252,16 +252,29 @@ UnyCloud is a maintained, security-focused fork of File Browser.
 
 ### Username Autofill — Current Contract And Evidence
 
-- Current input contract: id=username, name=unycloud_login_identifier,
-  type=text, autocomplete=username, with the label bound to id=username.
-  The form has no id/name, uses POST /api/login, and keeps autocomplete=on.
-  Password keeps autocomplete=current-password in sign-in mode.
-- Preserve this contract during unrelated changes, including CSS, PDF, theme,
-  branding and dependency updates. Historical names below are NOT instructions
-  to restore them. Do not rotate the name automatically or on every release.
-- CURRENT STATUS: v0.44.2 is deployed and technically verified; restoration
-  of saved-account suggestions in the reporting user's Chrome is UNCONFIRMED.
-  Do not label this incident resolved until the user validates native behavior.
+- Keep id=username, name=unycloud_signin_username, type=text,
+  autocomplete=username and the label bound to id=username. The form has
+  no id/name, uses POST /api/login and keeps autocomplete=on. The sign-in
+  password keeps autocomplete=current-password. Keep these values stable.
+- On 2026-12-28 the user reported missing Username suggestions on desktop
+  and Android. Choosing a saved account from Password filled both fields.
+- Chrome for Testing 161.0.8219.4 on Linux reproduced this on v0.46.1 with
+  two synthetic accounts. The server prediction for unycloud_login_identifier
+  was CREDIT_CARD_NAME_FIRST. The password manager found both accounts but
+  gave Username renderer id 0. Password retained its field id.
+- Changing just the username input name in the browser gave NO_SERVER_DATA
+  for that field. The password manager matched the visible Username element.
+  Clicking it first opened both saved choices and selecting one filled both
+  fields. The HTML_TYPE_EMAIL log entry appeared in both cases.
+- On an isolated instance, switching saved accounts from Username filled
+  both fields and sign-in succeeded on initial load, after logout and after
+  reload. No real account was used.
+- Status: awaiting confirmation on the reporting devices. Predictions can
+  change again. If this recurs, compare fresh Autofill and Password Manager
+  diagnostics before any further trial. Never rotate names on releases.
+- Run scripts/login-form.browser-test.cjs with a login URL for hit testing,
+  focus and typing. Verify the native menu, selection, sign-in, reload and
+  logout separately with a test profile. The older trials below are history.
 
 #### Server Prediction Recurrence (2026-11-18)
 

@@ -20,8 +20,8 @@ const value = (node, name) => attr(node, name)?.value?.content;
 test("username remains a native editable text field without forced focus", () => {
   const input = elements.find((node) => value(node, "id") === "username");
   assert.ok(input);
-  // Chrome server predictions misclassified the old name as CREDIT_CARD_NAME_FIRST.
-  assert.equal(value(input, "name"), "unycloud_login_identifier");
+  // Chrome classified unycloud_login_identifier as CREDIT_CARD_NAME_FIRST.
+  assert.equal(value(input, "name"), "unycloud_signin_username");
   assert.equal(value(input, "type"), "text");
   assert.equal(value(input, "autocomplete"), "username");
   for (const name of ["disabled", "readonly", "autofocus", "inputmode", "enterkeyhint", "aria-label", "autocapitalize", "autocorrect", "spellcheck"]) {
