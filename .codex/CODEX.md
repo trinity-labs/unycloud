@@ -255,8 +255,9 @@ UnyCloud is a maintained, security-focused fork of File Browser.
 See the [regression history and reproduction steps](../docs/troubleshooting.md#chrome-offers-saved-accounts-only-in-password).
 The mitigation shipped in v0.46.2 (`02e70559`). The native menu and selection
 were verified on the deployed desktop page with two synthetic accounts.
-Sign-in was verified locally. Confirmation on the reporting desktop and
-Android devices remains open. Record each device result separately.
+Sign-in was verified locally. On 2026-12-28 the reporter confirmed that
+Username suggestions worked again after deployment. The confirmation
+covered the reported symptom without separate device or sign-in results.
 
 #### Current sign-in form
 

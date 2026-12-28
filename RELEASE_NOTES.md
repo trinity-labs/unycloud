@@ -7,7 +7,7 @@ UnyCloud is a maintained File Browser fork focused on security, speed, and full 
 The saved-account menu disappeared again from Username in Chrome. Choosing
 an account from Password still filled both fields. After the input name
 changed in v0.46.2, desktop Chrome offered accounts from either field. The
-reporter has yet to confirm the result on desktop and Android.
+reporter confirmed on 28 December 2026 that Username suggestions returned.
 See the [regression history and verification steps](docs/troubleshooting.md#chrome-offers-saved-accounts-only-in-password).
 
 This release uses Go 1.27.5, x/net 0.64.0, x/crypto 0.60.0 and DOMPurify 3.5.2.

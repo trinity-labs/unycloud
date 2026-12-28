@@ -15,10 +15,11 @@ account list only when you select Password. Choosing an account there still
 fills both fields. That is also the workaround if this happens again.
 There is no need to change your password for this symptom.
 
-**Status on 28 December 2026.** The menu returned on the deployed
+**Resolved on 28 December 2026.** After
 [v0.46.2](https://github.com/trinity-labs/unycloud/releases/tag/v0.46.2)
-page in desktop Chrome testing. The original reporter saw the failure on
-desktop and Android. Confirmation on those devices is still pending.
+went live, the reporter confirmed that Username suggestions worked again.
+The original report covered desktop and Android. The confirmation did
+not specify which devices were retested.
 
 ### What regressed
 
